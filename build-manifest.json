@@ -1,17 +1,30 @@
 {
-  "_api-DSNFUh6U.js": {
-    "file": "assets/api-DSNFUh6U.js",
-    "name": "api",
+  "_jsx-runtime-Bl748f_c.js": {
+    "file": "assets/jsx-runtime-Bl748f_c.js",
+    "name": "jsx-runtime"
+  },
+  "_redux-toolkit.modern-Dkoz7kUx.js": {
+    "file": "assets/redux-toolkit.modern-Dkoz7kUx.js",
+    "name": "redux-toolkit.modern",
     "imports": [
-      "index.html"
+      "_jsx-runtime-Bl748f_c.js"
     ]
   },
+  "_selectors-lEQ-KRe2.js": {
+    "file": "assets/selectors-lEQ-KRe2.js",
+    "name": "selectors"
+  },
   "index.html": {
-    "file": "assets/index-DBQvO6md.js",
+    "file": "assets/index-DwLVRDwj.js",
     "name": "index",
     "src": "index.html",
     "isEntry": true,
+    "imports": [
+      "_jsx-runtime-Bl748f_c.js",
+      "_redux-toolkit.modern-Dkoz7kUx.js"
+    ],
     "dynamicImports": [
+      "src/services/userData.js",
       "src/pages/Home.jsx",
       "src/pages/About.jsx",
       "src/pages/ItemsList.jsx",
@@ -22,109 +35,140 @@
       "src/pages/Login.jsx",
       "src/pages/Signup.jsx",
       "src/pages/Profile.jsx",
-      "src/pages/Offline.jsx"
+      "src/pages/Offline.jsx",
+      "src/services/api.js"
     ],
     "css": [
       "assets/index-DMSVarfX.css"
     ]
   },
   "src/pages/About.jsx": {
-    "file": "assets/About-D5B0ICQg.js",
+    "file": "assets/About-CQMcLltd.js",
     "name": "About",
     "src": "src/pages/About.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "index.html"
+      "_jsx-runtime-Bl748f_c.js"
     ]
   },
   "src/pages/BuildSummaryPage.jsx": {
-    "file": "assets/BuildSummaryPage-BZ_GbeMr.js",
+    "file": "assets/BuildSummaryPage-BsfQnaGp.js",
     "name": "BuildSummaryPage",
     "src": "src/pages/BuildSummaryPage.jsx",
     "isDynamicEntry": true,
     "imports": [
+      "_jsx-runtime-Bl748f_c.js",
+      "_redux-toolkit.modern-Dkoz7kUx.js",
+      "_selectors-lEQ-KRe2.js",
       "index.html"
     ]
   },
   "src/pages/Dashboard.jsx": {
-    "file": "assets/Dashboard-CXL-7Y6p.js",
+    "file": "assets/Dashboard-b_8LIIay.js",
     "name": "Dashboard",
     "src": "src/pages/Dashboard.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "index.html",
-      "_api-DSNFUh6U.js"
+      "_jsx-runtime-Bl748f_c.js",
+      "_redux-toolkit.modern-Dkoz7kUx.js",
+      "_selectors-lEQ-KRe2.js",
+      "index.html"
     ]
   },
   "src/pages/Home.jsx": {
-    "file": "assets/Home-Olb_E5es.js",
+    "file": "assets/Home--PP_7Oxe.js",
     "name": "Home",
     "src": "src/pages/Home.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "index.html"
+      "_jsx-runtime-Bl748f_c.js"
     ]
   },
   "src/pages/ItemDetails.jsx": {
-    "file": "assets/ItemDetails-zG31z6R0.js",
+    "file": "assets/ItemDetails-D7VWzEAI.js",
     "name": "ItemDetails",
     "src": "src/pages/ItemDetails.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "index.html",
-      "_api-DSNFUh6U.js"
+      "_jsx-runtime-Bl748f_c.js",
+      "_redux-toolkit.modern-Dkoz7kUx.js",
+      "_selectors-lEQ-KRe2.js",
+      "index.html"
     ]
   },
   "src/pages/ItemsList.jsx": {
-    "file": "assets/ItemsList-Bd3C57vB.js",
+    "file": "assets/ItemsList-BASzImpJ.js",
     "name": "ItemsList",
     "src": "src/pages/ItemsList.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "index.html",
-      "_api-DSNFUh6U.js"
+      "_jsx-runtime-Bl748f_c.js",
+      "_redux-toolkit.modern-Dkoz7kUx.js",
+      "_selectors-lEQ-KRe2.js",
+      "index.html"
     ]
   },
   "src/pages/Login.jsx": {
-    "file": "assets/Login-mHSJpQp4.js",
+    "file": "assets/Login-B-EiuEvX.js",
     "name": "Login",
     "src": "src/pages/Login.jsx",
     "isDynamicEntry": true,
     "imports": [
+      "_jsx-runtime-Bl748f_c.js",
       "index.html"
     ]
   },
   "src/pages/NotFound.jsx": {
-    "file": "assets/NotFound-BkMjNrO_.js",
+    "file": "assets/NotFound-DXZa19ag.js",
     "name": "NotFound",
     "src": "src/pages/NotFound.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "index.html"
+      "_jsx-runtime-Bl748f_c.js"
     ]
   },
   "src/pages/Offline.jsx": {
-    "file": "assets/Offline-mhlLgap5.js",
+    "file": "assets/Offline-BdMfxjKu.js",
     "name": "Offline",
     "src": "src/pages/Offline.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "index.html"
+      "_jsx-runtime-Bl748f_c.js"
     ]
   },
   "src/pages/Profile.jsx": {
-    "file": "assets/Profile-Dj7gj0Wc.js",
+    "file": "assets/Profile-RkhmD5zD.js",
     "name": "Profile",
     "src": "src/pages/Profile.jsx",
     "isDynamicEntry": true,
     "imports": [
+      "_jsx-runtime-Bl748f_c.js",
       "index.html"
     ]
   },
   "src/pages/Signup.jsx": {
-    "file": "assets/Signup-DSKYqyci.js",
+    "file": "assets/Signup-3al2Akm0.js",
     "name": "Signup",
     "src": "src/pages/Signup.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-Bl748f_c.js",
+      "index.html"
+    ]
+  },
+  "src/services/api.js": {
+    "file": "assets/api-D6tFQIM1.js",
+    "name": "api",
+    "src": "src/services/api.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "src/services/userData.js"
+    ]
+  },
+  "src/services/userData.js": {
+    "file": "assets/userData-CPXnT_lv.js",
+    "name": "userData",
+    "src": "src/services/userData.js",
     "isDynamicEntry": true,
     "imports": [
       "index.html"
