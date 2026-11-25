@@ -1,63 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { fetchComponentDetails } from '../services/api';
 import { useAuth } from '../context/useAuth';
+import { fetchItemDetails } from '../store/catalogSlice';
+import { selectItemDetails } from '../store/selectors';
 
 export function ItemDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [itemResult, setItemResult] = useState({
-    key: null,
-    item: null,
-    error: null,
-    isCached: false,
-  });
+  const dispatch = useDispatch();
   const { currentUser } = useAuth();
-  const userId = currentUser?.uid;
-  const queryKey = `${userId || 'guest'}:${id}`;
-  const loading = itemResult.key !== queryKey;
-  const item = loading ? null : itemResult.item;
-  const error = loading ? null : itemResult.error;
-  const isCached = !loading && itemResult.isCached;
+  const userId = currentUser?.uid || null;
+  const key = `${userId || 'guest'}:${id}`;
+  const itemResult = useSelector((state) => selectItemDetails(state, key));
+  const loading = !itemResult || itemResult.status === 'idle' || itemResult.status === 'loading';
+  const item = itemResult?.item;
+  const error = itemResult?.error;
+  const isCached = itemResult?.isCached || false;
 
   useEffect(() => {
-    let ignore = false;
-
-    fetchComponentDetails(id, userId)
-      .then(({ item: found, isCached: usingCache }) => {
-        if (!ignore) {
-          if (found) {
-            setItemResult({
-              key: queryKey,
-              item: found,
-              error: null,
-              isCached: usingCache,
-            });
-          } else {
-            setItemResult({
-              key: queryKey,
-              item: null,
-              error: 'Item not found.',
-              isCached: usingCache,
-            });
-          }
-        }
-      })
-      .catch((err) => {
-        if (!ignore) {
-          setItemResult({
-            key: queryKey,
-            item: null,
-            error: err.message || 'Failed to fetch item details',
-            isCached: false,
-          });
-        }
-      });
-
-    return () => {
-      ignore = true;
-    };
-  }, [id, queryKey, userId]);
+    dispatch(fetchItemDetails({ id, userId }));
+  }, [dispatch, id, userId]);
 
   if (loading) {
     return <div style={{ color: '#fff', padding: '40px', textAlign: 'center' }}>Loading item details...</div>;
@@ -68,6 +31,15 @@ export function ItemDetails() {
       <div style={{ color: '#f87171', padding: '40px', textAlign: 'center' }}>
         <h2>{error || 'Item missing'}</h2>
         <p style={{ color: '#aaa', marginTop: '8px' }}>The component you are looking for does not exist or was removed.</p>
+        {error && (
+          <button
+            type="button"
+            onClick={() => dispatch(fetchItemDetails({ id, userId, force: true }))}
+            style={{ marginTop: '12px', padding: '8px 16px', cursor: 'pointer' }}
+          >
+            Retry
+          </button>
+        )}
         <Link to="/items" style={{ color: '#60a5fa', textDecoration: 'underline', display: 'inline-block', marginTop: '16px' }}>
           Back to All Items
         </Link>

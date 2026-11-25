@@ -1,65 +1,25 @@
-import { useState } from 'react';
+import { useAddHardwareForm } from '../hooks/useAddHardwareForm';
 
 export function AddHardwareForm({ onAdd, onClose }) {
-  const [category, setCategory] = useState('CPU');
-  const [submissionError, setSubmissionError] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [name, setName] = useState('');
-  const [price, setPrice] = useState('');
-  const [socket, setSocket] = useState('');
-  const [ramType, setRamType] = useState('DDR4'); // По умолчанию DDR4
-  const [tdp, setTdp] = useState('');
-  const [vram, setVram] = useState('');
-
-  const handleCategoryChange = (e) => {
-    const selected = e.target.value;
-    console.log('🔄 [AddHardwareForm] Category changed to:', selected);
-    setCategory(selected);
-    setSocket('');
-    setRamType('DDR4');
-    setTdp('');
-    setVram('');
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setSubmissionError('');
-
-    if (!name.trim()) {
-      return;
-    }
-
-    const newItem = {
-      id: Date.now(),
-      name: name.trim(),
-      category: category,
-      price: price ? Number(price) : 100
-    };
-
-    if (category === 'CPU') {
-      if (socket) newItem.socket = socket.trim();
-      if (tdp) newItem.tdp = Number(tdp);
-    } else if (category === 'Motherboard') {
-      if (socket) newItem.socket = socket.trim();
-      if (ramType) newItem.ram_type = ramType.trim();
-    } else if (category === 'Memory') {
-      if (ramType) newItem.ram_type = ramType.trim();
-    } else if (category === 'Video Card') {
-      if (tdp) newItem.tdp = Number(tdp);
-      if (vram) newItem.vram = Number(vram);
-    }
-
-    try {
-      setIsSubmitting(true);
-      await onAdd(newItem);
-      onClose?.();
-    } catch (error) {
-      console.error('Failed to save custom hardware:', error);
-      setSubmissionError(error.message || 'Failed to save custom hardware.');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  const {
+    category,
+    submissionError,
+    isSubmitting,
+    name,
+    setName,
+    price,
+    setPrice,
+    socket,
+    setSocket,
+    ramType,
+    setRamType,
+    tdp,
+    setTdp,
+    vram,
+    setVram,
+    handleCategoryChange,
+    handleSubmit,
+  } = useAddHardwareForm({ onAdd, onClose });
 
   return (
     <div className="add-hardware-overlay" style={styles.overlay}>
@@ -70,11 +30,7 @@ export function AddHardwareForm({ onAdd, onClose }) {
         {/* 1. Category */}
         <div style={styles.field}>
           <label style={styles.label}>Category</label>
-          <select
-            value={category}
-            onChange={handleCategoryChange}
-            style={styles.input}
-          >
+          <select value={category} onChange={handleCategoryChange} style={styles.input}>
             <option value="CPU">CPU (Processor)</option>
             <option value="Motherboard">Motherboard</option>
             <option value="Memory">RAM (Memory)</option>
@@ -93,7 +49,7 @@ export function AddHardwareForm({ onAdd, onClose }) {
               category === 'Memory' ? 'e.g. Kingston FURY 16GB' : 'e.g. RTX 4070'
             }
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(event) => setName(event.target.value)}
             required
             style={styles.input}
           />
@@ -105,7 +61,7 @@ export function AddHardwareForm({ onAdd, onClose }) {
             type="number"
             placeholder="e.g. 299"
             value={price}
-            onChange={(e) => setPrice(e.target.value)}
+            onChange={(event) => setPrice(event.target.value)}
             style={styles.input}
           />
         </div>
@@ -119,7 +75,7 @@ export function AddHardwareForm({ onAdd, onClose }) {
                 type="text"
                 placeholder="e.g. AM4, LGA1700"
                 value={socket}
-                onChange={(e) => setSocket(e.target.value)}
+                onChange={(event) => setSocket(event.target.value)}
                 style={styles.input}
               />
             </div>
@@ -129,7 +85,7 @@ export function AddHardwareForm({ onAdd, onClose }) {
                 type="number"
                 placeholder="e.g. 65"
                 value={tdp}
-                onChange={(e) => setTdp(e.target.value)}
+                onChange={(event) => setTdp(event.target.value)}
                 style={styles.input}
               />
             </div>
@@ -145,7 +101,7 @@ export function AddHardwareForm({ onAdd, onClose }) {
                 type="text"
                 placeholder="e.g. AM4, LGA1700"
                 value={socket}
-                onChange={(e) => setSocket(e.target.value)}
+                onChange={(event) => setSocket(event.target.value)}
                 style={styles.input}
               />
             </div>
@@ -153,7 +109,7 @@ export function AddHardwareForm({ onAdd, onClose }) {
               <label style={styles.label}>Memory Type (ram_type)</label>
               <select
                 value={ramType}
-                onChange={(e) => setRamType(e.target.value)}
+                onChange={(event) => setRamType(event.target.value)}
                 style={styles.input}
               >
                 <option value="DDR4">DDR4</option>
@@ -170,7 +126,7 @@ export function AddHardwareForm({ onAdd, onClose }) {
             <label style={styles.label}>Memory Type (ram_type)</label>
             <select
               value={ramType}
-              onChange={(e) => setRamType(e.target.value)}
+              onChange={(event) => setRamType(event.target.value)}
               style={styles.input}
             >
               <option value="DDR4">DDR4</option>
@@ -189,7 +145,7 @@ export function AddHardwareForm({ onAdd, onClose }) {
                 type="number"
                 placeholder="e.g. 200"
                 value={tdp}
-                onChange={(e) => setTdp(e.target.value)}
+                onChange={(event) => setTdp(event.target.value)}
                 style={styles.input}
               />
             </div>
@@ -199,7 +155,7 @@ export function AddHardwareForm({ onAdd, onClose }) {
                 type="number"
                 placeholder="e.g. 12"
                 value={vram}
-                onChange={(e) => setVram(e.target.value)}
+                onChange={(event) => setVram(event.target.value)}
                 style={styles.input}
               />
             </div>
@@ -211,10 +167,7 @@ export function AddHardwareForm({ onAdd, onClose }) {
           {onClose && (
             <button 
               type="button" 
-              onClick={() => {
-                console.log('❌ [AddHardwareForm] Cancel button clicked');
-                onClose();
-              }} 
+              onClick={onClose}
               style={styles.cancelBtn}
             >
               Cancel

@@ -1,136 +1,25 @@
-import { useEffect, useState } from 'react';
-import { Outlet, NavLink, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/useAuth';
-import { readLocalBuild, syncPendingBuild } from '../services/userData';
+import { useState } from 'react';
+import { Outlet, NavLink } from 'react-router-dom';
+import { useRootLayoutController } from '../hooks/useRootLayoutController';
 
 export default function RootLayout() {
-  const { currentUser, logout } = useAuth();
-  const [logoutError, setLogoutError] = useState('');
-  const [loggingOut, setLoggingOut] = useState(false);
-  const [installPrompt, setInstallPrompt] = useState(null);
-  const [updateAvailable, setUpdateAvailable] = useState(() => Boolean(window.pwaUpdateAvailable));
-  const [isOnline, setIsOnline] = useState(navigator.onLine);
-  const [buildSyncMessage, setBuildSyncMessage] = useState('');
-  const [buildSyncError, setBuildSyncError] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    const onBeforeInstallPrompt = (event) => {
-      event.preventDefault();
-      setInstallPrompt(event);
-    };
-    const onUpdateAvailable = () => setUpdateAvailable(true);
-    const onOnline = () => setIsOnline(true);
-    const onOffline = () => setIsOnline(false);
-
-    window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt);
-    window.addEventListener('pwa:update-available', onUpdateAvailable);
-    window.addEventListener('online', onOnline);
-    window.addEventListener('offline', onOffline);
-
-    return () => {
-      window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt);
-      window.removeEventListener('pwa:update-available', onUpdateAvailable);
-      window.removeEventListener('online', onOnline);
-      window.removeEventListener('offline', onOffline);
-    };
-  }, []);
-
-  useEffect(() => {
-    let ignore = false;
-    const userId = currentUser?.uid;
-
-    const syncBuild = async (targetUserId) => {
-      if (!targetUserId) {
-        if (!userId) {
-          setBuildSyncError(false);
-          setBuildSyncMessage('Build saved on this device. Sign in to sync it across devices.');
-        }
-        return;
-      }
-      if (targetUserId !== userId) return;
-
-      const localBuild = readLocalBuild(targetUserId);
-      if (!localBuild?.pending) return;
-      if (!navigator.onLine) {
-        setBuildSyncError(false);
-        setBuildSyncMessage('Offline: your build is saved here and will sync when connection returns.');
-        return;
-      }
-
-      setBuildSyncError(false);
-      setBuildSyncMessage('Syncing your build to your account...');
-      try {
-        await syncPendingBuild(targetUserId);
-        if (!ignore) {
-          setBuildSyncError(false);
-          setBuildSyncMessage('Your build is synced with your account.');
-        }
-      } catch (error) {
-        console.error('Failed to sync the locally saved build:', error);
-        if (!ignore) {
-          setBuildSyncError(true);
-          setBuildSyncMessage('Build remains saved on this device. Sync failed; try again when online.');
-        }
-      }
-    };
-
-    const handleBuildUpdated = (event) => {
-      syncBuild(event.detail?.userId || null);
-    };
-    const handleOnline = () => syncBuild(userId);
-    const handleOffline = () => {
-      if (userId && readLocalBuild(userId)?.pending) {
-        setBuildSyncError(false);
-        setBuildSyncMessage('Offline: your build is saved here and will sync when connection returns.');
-      }
-    };
-
-    window.addEventListener('pwa:build-updated', handleBuildUpdated);
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
-    if (userId) syncBuild(userId);
-
-    return () => {
-      ignore = true;
-      window.removeEventListener('pwa:build-updated', handleBuildUpdated);
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
-    };
-  }, [currentUser?.uid]);
-
-  const handleInstall = async () => {
-    if (!installPrompt) return;
-
-    try {
-      await installPrompt.prompt();
-      await installPrompt.userChoice;
-      setInstallPrompt(null);
-    } catch (error) {
-      console.error('Failed to show the install prompt:', error);
-    }
-  };
-
-  const handleUpdate = () => {
-    window.dispatchEvent(new Event('pwa:activate-update'));
-  };
+  const {
+    currentUser,
+    logoutError,
+    loggingOut,
+    installPrompt,
+    updateAvailable,
+    isOnline,
+    buildSyncMessage,
+    buildSyncError,
+    handleInstall,
+    handleUpdate,
+    handleLogout,
+    retryBuildSync,
+  } = useRootLayoutController();
 
   const closeMobileNav = () => setMobileNavOpen(false);
-
-  const handleLogout = async () => {
-    try {
-      setLogoutError('');
-      setLoggingOut(true);
-      await logout();
-      navigate('/login');
-    } catch (error) {
-      console.error('Failed to log out:', error);
-      setLogoutError(error.message || 'Failed to log out. Please try again.');
-    } finally {
-      setLoggingOut(false);
-    }
-  };
 
   const linkStyle = ({ isActive }) => ({
     color: isActive ? '#ff6b6b' : '#b0b0b0',
@@ -202,12 +91,7 @@ export default function RootLayout() {
         <div className={`build-sync-status${buildSyncError ? ' has-error' : ''}`} role="status">
           <span>{buildSyncMessage}</span>
           {buildSyncError && currentUser && (
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new CustomEvent('pwa:build-updated', {
-                detail: { userId: currentUser.uid },
-              }))}
-            >
+            <button type="button" onClick={retryBuildSync}>
               Retry sync
             </button>
           )}

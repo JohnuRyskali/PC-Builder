@@ -6,9 +6,22 @@
 2. Copy `.env.example` to `.env.local` and fill in the web app configuration from Firebase Project settings.
 3. Select your Firebase project in the Firebase CLI (`firebase use --add`) and deploy `firestore.rules` (`firebase deploy --only firestore:rules`), or copy the rules into the Firestore Rules tab in the console.
 
-Builds and custom hardware are stored under the signed-in user's UID in Firestore. Existing build and custom hardware values in local storage are imported once when that user's Firestore data is first initialized. Signed-out users can create an in-memory build, but it is not persisted.
+Builds and custom hardware are stored under the signed-in user's UID in Firestore. Existing build and custom hardware values in local storage are imported once when that user's Firestore data is first initialized. Signed-out builds are saved locally in the browser and are not synced to Firebase.
 
 Start the app with `npm run dev`.
+
+## Redux Toolkit architecture
+
+The app uses Redux Toolkit with a single `configureStore` instance, provided at the React root. Firebase authentication remains in `AuthContext`; short-lived form and navigation state stays inside the relevant components.
+
+- `catalog` stores catalog lists by user scope and component details. `fetchCatalog` and `fetchItemDetails` are `createAsyncThunk` operations; request IDs prevent stale responses from replacing newer state.
+- `customHardware` owns the custom-hardware mutation status and errors. `addCustomHardware` saves through the API service and updates the catalog immediately; the affected catalog is then refetched.
+- `build` stores each user's build and its load/save/sync statuses. `loadBuild`, `changeBuild`, and `syncBuildToAccount` use the existing Firestore and local-storage service so offline edits still synchronize when connectivity returns.
+- Build edits support Undo/Redo for up to 20 changes per user during the current session. Undoing or redoing updates the saved build and follows the same offline-sync flow; the history itself is session-only.
+- `store/selectors.js` exports reusable selectors. Memoized selectors derive filtered/paginated catalog results and dashboard statistics instead of storing duplicate derived data.
+- Pages and custom hooks use `useSelector` and `useDispatch`; API/Firestore and local-storage access remains in `services/`.
+
+The search query remains in the URL, while applying the search filter is debounced. Category, sort, and pagination are also kept in URL/local UI state and derived with Redux selectors.
 
 ## PWA support
 
@@ -27,3 +40,8 @@ Test a production-like build (service workers are disabled in Vite development):
 5. To test updates, publish/build a changed version, reload the current app until the “new version” notice appears, and select **Update now**.
 
 Use the configured GitHub Pages deployment (`npm run deploy`) after a production build. Firebase-backed operations still require a connection.
+
+## Submission links
+
+- Deployed application: https://johnuryskali.github.io/PC-Builder/
+- GitHub repository: https://github.com/JohnuRyskali/PC-Builder

@@ -1,4 +1,13 @@
-export function BuildSummary({ build, onRemove, onClear }) {
+export function BuildSummary({
+  build,
+  onRemove,
+  onClear,
+  onUndo,
+  onRedo,
+  canUndo = false,
+  canRedo = false,
+  isSaving = false,
+}) {
   const cpu = build['CPU'] || build['cpu'];
   const motherboard = build['Motherboard'] || build['motherboard'];
   const ram = build['Memory'] || build['RAM'] || build['ram'];
@@ -136,6 +145,8 @@ export function BuildSummary({ build, onRemove, onClear }) {
 
             {item ? (
               <button
+                type="button"
+                disabled={isSaving}
                 onClick={() => onRemove(key)}
                 style={{
                   padding: '3px 8px',
@@ -144,7 +155,8 @@ export function BuildSummary({ build, onRemove, onClear }) {
                   color: '#fff',
                   borderStyle: 'none',
                   borderRadius: '3px',
-                  cursor: 'pointer',
+                  cursor: isSaving ? 'not-allowed' : 'pointer',
+                  opacity: isSaving ? 0.6 : 1,
                   fontWeight: 'bold'
                 }}
               >
@@ -158,10 +170,34 @@ export function BuildSummary({ build, onRemove, onClear }) {
       </div>
 
       {/* Кнопка Clear All */}
-      {onClear && (
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '12px' }}>
+      {(onClear || onUndo || onRedo) && (
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', marginBottom: '12px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '8px' }}>
+            {onUndo && (
+              <button
+                type="button"
+                onClick={onUndo}
+                disabled={!canUndo || isSaving}
+                style={styles.historyButton(!canUndo || isSaving)}
+              >
+                ↶ Undo
+              </button>
+            )}
+            {onRedo && (
+              <button
+                type="button"
+                onClick={onRedo}
+                disabled={!canRedo || isSaving}
+                style={styles.historyButton(!canRedo || isSaving)}
+              >
+                ↷ Redo
+              </button>
+            )}
+          </div>
           <button
+            type="button"
             onClick={onClear}
+            disabled={!onClear || isSaving}
             style={{
               padding: '6px 14px',
               backgroundColor: '#dc3545',
@@ -169,8 +205,9 @@ export function BuildSummary({ build, onRemove, onClear }) {
               borderStyle: 'none',
               borderRadius: '4px',
               fontWeight: 'bold',
-              cursor: 'pointer',
-              fontSize: '12px'
+              cursor: !onClear || isSaving ? 'not-allowed' : 'pointer',
+              fontSize: '12px',
+              opacity: !onClear || isSaving ? 0.6 : 1,
             }}
           >
             Clear All
@@ -222,6 +259,17 @@ export function BuildSummary({ build, onRemove, onClear }) {
 }
 
 const styles = {
+  historyButton: (disabled) => ({
+    padding: '6px 14px',
+    backgroundColor: disabled ? '#333' : '#2563eb',
+    color: '#fff',
+    borderStyle: 'none',
+    borderRadius: '4px',
+    fontWeight: 'bold',
+    cursor: disabled ? 'not-allowed' : 'pointer',
+    fontSize: '12px',
+    opacity: disabled ? 0.6 : 1,
+  }),
   specBox: {
     fontSize: '10px',
     color: '#aaa',

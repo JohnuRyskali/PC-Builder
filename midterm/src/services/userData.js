@@ -8,17 +8,13 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { db } from './firebase';
+import { EMPTY_BUILD } from '../constants/build';
+
+export { EMPTY_BUILD };
 
 const LEGACY_BUILD_KEY = 'pc_builder_current_build';
 const LEGACY_CUSTOM_ITEMS_KEY = 'pc_builder_custom_components';
 const LOCAL_BUILD_PREFIX = 'pc_builder_offline_build';
-
-export const EMPTY_BUILD = {
-  CPU: null,
-  Motherboard: null,
-  Memory: null,
-  'Video Card': null,
-};
 
 const pendingLoads = new Map();
 const pendingBuildSyncs = new Map();

@@ -1,267 +1,58 @@
-import { useEffect, useState } from 'react';
-import { Link, useSearchParams, useNavigate } from 'react-router-dom';
-import { fetchComponents, addComponentToCatalog } from '../services/api';
-import { useAuth } from '../context/useAuth';
-import {
-  EMPTY_BUILD,
-  loadUserData,
-  readLocalBuild,
-  writeLocalBuild,
-} from '../services/userData';
+import { Link, useNavigate } from 'react-router-dom';
 import { HardwareCard } from '../components/HardwareCard';
 import { BuildSummary } from '../components/BuildSummary';
 import { FilterBar } from '../components/FilterBar';
 import { AddHardwareForm } from '../components/AddHardwareForm';
-
-const categoryOrder = { CPU: 1, Motherboard: 2, Memory: 3, 'Video Card': 4 };
-const ITEMS_PER_PAGE = 12;
+import { useItemsList } from '../hooks/useItemsList';
 
 export function ItemsList() {
-  const [currentPage, setCurrentPage] = useState(1);
-  const [isAddFormOpen, setIsAddFormOpen] = useState(false);
-  const [catalogVersion, setCatalogVersion] = useState(0);
-  const [buildLoadVersion, setBuildLoadVersion] = useState(0);
-  const [onlineVersion, setOnlineVersion] = useState(0);
-  const [catalogResult, setCatalogResult] = useState({
-    key: null,
-    components: [],
-    error: null,
-    isCached: false,
-  });
-  const [buildData, setBuildData] = useState({
-    owner: null,
-    value: { ...EMPTY_BUILD },
-  });
-  const [buildErrorState, setBuildErrorState] = useState(null);
-
+  const {
+    currentPage,
+    setCurrentPage,
+    isAddFormOpen,
+    setIsAddFormOpen,
+    currentUser,
+    loading,
+    error,
+    isBuildLoading,
+    components,
+    hasComponents,
+    isCached,
+    build,
+    buildError,
+    canUndoBuild,
+    canRedoBuild,
+    isBuildSaving,
+    customHardwareStatus,
+    customHardwareError,
+    searchQuery,
+    selectedCategory,
+    sortBy,
+    totalPages,
+    handleGoToSummary,
+    handleSearchChange,
+    handleSelectedCategoryChange,
+    handleSortChange,
+    handleAddToBuild,
+    handleRemoveFromBuild,
+    handleClearBuild,
+    handleUndoBuild,
+    handleRedoBuild,
+    handleAddNewComponent,
+    retryBuildLoad,
+    retryCatalogLoad,
+  } = useItemsList();
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const { currentUser } = useAuth();
-  const userId = currentUser?.uid;
-  const catalogKey = `${userId || 'guest'}:${catalogVersion}`;
-  const loading = catalogResult.key !== catalogKey;
-  const error = loading ? null : catalogResult.error;
-  const components = loading ? [] : catalogResult.components;
-  const isCached = !loading && catalogResult.isCached;
-  const buildOwner = userId || null;
-  const build = buildData.owner === buildOwner ? buildData.value : EMPTY_BUILD;
-  const buildError = buildErrorState?.owner === buildOwner ? buildErrorState.message : '';
-
-  useEffect(() => {
-    const retryBuildLoad = () => setOnlineVersion((version) => version + 1);
-    window.addEventListener('online', retryBuildLoad);
-    window.addEventListener('offline', retryBuildLoad);
-    return () => {
-      window.removeEventListener('online', retryBuildLoad);
-      window.removeEventListener('offline', retryBuildLoad);
-    };
-  }, []);
-
-  const handleGoToSummary = () => {
-    const hasItems = Object.values(build).some((item) => item !== null);
-    if (!hasItems) {
-      alert('Your build is empty. Select components first.');
-      return;
-    }
-    navigate('/summary', { state: { build, owner: userId || null } });
-  };
-
-  const searchQuery = searchParams.get('search') || '';
-  const selectedCategory = searchParams.get('category') || 'All';
-  const sortBy = searchParams.get('sort') || 'name-asc';
-
-  const handleSearchChange = (query) => {
-    setCurrentPage(1);
-    setSearchParams((prev) => {
-      if (query) prev.set('search', query);
-      else prev.delete('search');
-      return prev;
-    });
-  };
-
-  const handleSelectedCategoryChange = (category) => {
-    setCurrentPage(1);
-    setSearchParams((prev) => {
-      if (category && category !== 'All') prev.set('category', category);
-      else prev.delete('category');
-      return prev;
-    });
-  };
-
-  const handleSortChange = (sort) => {
-    setCurrentPage(1);
-    setSearchParams((prev) => {
-      if (sort) prev.set('sort', sort);
-      else prev.delete('sort');
-      return prev;
-    });
-  };
-
-  useEffect(() => {
-    let ignore = false;
-    const localBuild = readLocalBuild(userId);
-
-    if (localBuild?.pending || !userId || !navigator.onLine) {
-      Promise.resolve().then(() => {
-        if (ignore) return;
-        setBuildErrorState((previous) => previous?.owner === (userId || null) ? null : previous);
-        setBuildData({
-          owner: userId || null,
-          value: { ...EMPTY_BUILD, ...(localBuild?.build || {}) },
-        });
-      });
-      return () => { ignore = true; };
-    }
-
-    loadUserData(userId)
-      .then(({ build: savedBuild }) => {
-        if (!ignore) {
-          const normalizedBuild = { ...EMPTY_BUILD, ...savedBuild };
-          try {
-            writeLocalBuild(userId, normalizedBuild);
-          } catch (error) {
-            console.error('Failed to save a local copy of the build:', error);
-          }
-          setBuildErrorState((previous) => previous?.owner === userId ? null : previous);
-          setBuildData({ owner: userId, value: normalizedBuild });
-        }
-      })
-      .catch((err) => {
-        if (!ignore) {
-          console.error('Failed to load saved build:', err);
-          if (localBuild) {
-            setBuildData({
-              owner: userId,
-              value: { ...EMPTY_BUILD, ...localBuild.build },
-            });
-            setBuildErrorState({
-              owner: userId,
-              message: 'Could not load your cloud build. Showing the saved copy from this device.',
-            });
-          } else {
-            setBuildErrorState({
-              owner: userId,
-              message: 'Could not load your saved data. Check your Firebase configuration and try again.',
-            });
-          }
-        }
-      });
-
-    return () => { ignore = true; };
-  }, [userId, buildLoadVersion, onlineVersion]);
-
-  const persistBuild = (owner, value) => {
-    try {
-      writeLocalBuild(owner, value, Boolean(userId));
-      setBuildErrorState((previous) => previous?.owner === owner ? null : previous);
-      window.dispatchEvent(new CustomEvent('pwa:build-updated', {
-        detail: { userId: userId || null },
-      }));
-    } catch (storageError) {
-      console.error('Failed to save the build on this device:', storageError);
-      setBuildErrorState({
-        owner,
-        message: 'Could not save your build on this device. Check the browser storage settings.',
-      });
-    }
-  };
-
-  useEffect(() => {
-    let ignore = false;
-    fetchComponents(userId)
-      .then(({ components: data, isCached: usingCache }) => {
-        if (!ignore) {
-          setCatalogResult({
-            key: catalogKey,
-            components: data,
-            error: null,
-            isCached: usingCache,
-          });
-        }
-      })
-      .catch((err) => {
-        if (!ignore) {
-          setCatalogResult({
-            key: catalogKey,
-            components: [],
-            error: err.message || 'Failed to fetch catalog',
-            isCached: false,
-          });
-        }
-      });
-
-    return () => { ignore = true; };
-  }, [userId, catalogKey]);
-
-  const updateBuild = (updater) => {
-    if (userId && buildData.owner !== userId) return;
-
-    const owner = userId || null;
-    const previousBuild = buildData.owner === owner ? buildData.value : EMPTY_BUILD;
-    const nextBuild = updater(previousBuild);
-    setBuildData({ owner, value: nextBuild });
-    persistBuild(owner, nextBuild);
-  };
-
-  const handleAddToBuild = (item) => {
-    if (!item || !item.category) return;
-    let targetCategory = item.category;
-    if (item.category === 'GPU' || item.category === 'VideoCard') targetCategory = 'Video Card';
-
-    updateBuild((prevBuild) => ({ ...prevBuild, [targetCategory]: item }));
-  };
-
-  const handleRemoveFromBuild = (category) => {
-    updateBuild((prevBuild) => ({ ...prevBuild, [category]: null }));
-  };
-
-  const handleClearBuild = () => {
-    updateBuild(() => ({ ...EMPTY_BUILD }));
-  };
-
-  const handleAddNewComponent = async (newComponent) => {
-    await addComponentToCatalog(newComponent, userId);
-    setCatalogVersion((version) => version + 1);
-  };
-
-  const filteredComponents = components
-    .filter((item) => {
-      const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchesCategory = selectedCategory === 'All' || item.category === selectedCategory;
-      return matchesSearch && matchesCategory;
-    })
-    .sort((a, b) => {
-      if (sortBy === 'price-desc') return (b.price || 0) - (a.price || 0);
-      if (sortBy === 'price-asc') return (a.price || 0) - (b.price || 0);
-      if (sortBy === 'name-asc') return a.name.localeCompare(b.name);
-      if (sortBy === 'name-desc') return b.name.localeCompare(a.name);
-      if (sortBy === 'tdp-desc') return (b.tdp || 0) - (a.tdp || 0);
-      if (sortBy === 'tdp-asc') return (a.tdp || 0) - (b.tdp || 0);
-      
-      if (selectedCategory === 'All') {
-        const orderA = categoryOrder[a.category] || 99;
-        const orderB = categoryOrder[b.category] || 99;
-        if (orderA !== orderB) return orderA - orderB;
-      }
-      return 0;
-    });
-
-  const totalPages = Math.ceil(filteredComponents.length / ITEMS_PER_PAGE);
-  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-  const paginatedComponents = filteredComponents.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
   if (loading) return <div style={{ color: '#fff', padding: '40px', textAlign: 'center' }}>Loading hardware catalog...</div>;
 
-  if (userId && buildData.owner !== userId) {
+  if (isBuildLoading) {
     if (buildError) {
       return (
         <div style={{ color: '#f87171', padding: '40px', textAlign: 'center' }}>
           <p role="alert">{buildError}</p>
           <button
-            onClick={() => {
-              setBuildErrorState(null);
-              setBuildLoadVersion((version) => version + 1);
-            }}
+            onClick={retryBuildLoad}
             style={{ padding: '8px 16px', marginTop: '12px', cursor: 'pointer' }}
           >
             Retry
@@ -277,7 +68,7 @@ export function ItemsList() {
     return (
       <div style={{ color: '#f87171', padding: '40px', textAlign: 'center' }}>
         <p>{error}</p>
-        <button onClick={() => setCatalogVersion((version) => version + 1)} style={{ padding: '8px 16px', marginTop: '12px', cursor: 'pointer' }}>
+        <button onClick={retryCatalogLoad} style={{ padding: '8px 16px', marginTop: '12px', cursor: 'pointer' }}>
           Retry
         </button>
       </div>
@@ -313,18 +104,38 @@ export function ItemsList() {
         </p>
       )}
       {buildError && <p role="alert" style={{ color: '#f87171' }}>{buildError}</p>}
+      {!isAddFormOpen && customHardwareError && (
+        <p role="alert" style={{ color: '#f87171' }}>{customHardwareError}</p>
+      )}
+      {!isAddFormOpen && customHardwareStatus?.status === 'fulfilled' && (
+        <p role="status">Custom hardware saved to your account.</p>
+      )}
 
-      <BuildSummary build={build} onRemove={handleRemoveFromBuild} onClear={handleClearBuild} />
+      <BuildSummary
+        build={build}
+        onRemove={handleRemoveFromBuild}
+        onClear={handleClearBuild}
+        onUndo={handleUndoBuild}
+        onRedo={handleRedoBuild}
+        canUndo={canUndoBuild}
+        canRedo={canRedoBuild}
+        isSaving={isBuildSaving}
+      />
       <FilterBar searchQuery={searchQuery} onSearchChange={handleSearchChange} selectedCategory={selectedCategory} onCategoryChange={handleSelectedCategoryChange} sortBy={sortBy} onSortChange={handleSortChange} />
 
-      {paginatedComponents.length === 0 ? (
+      {!hasComponents ? (
         <div style={{ textAlign: 'center', padding: '40px 0', color: '#888' }}>
           No components found matching your criteria.
         </div>
       ) : (
         <div className="hardware-grid">
-          {paginatedComponents.map((item) => (
-            <HardwareCard key={item.id} item={item} onAddToBuild={handleAddToBuild} />
+          {components.map((item) => (
+            <HardwareCard
+              key={item.id}
+              item={item}
+              onAddToBuild={handleAddToBuild}
+              disabled={isBuildSaving}
+            />
           ))}
         </div>
       )}

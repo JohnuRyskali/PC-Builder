@@ -1,82 +1,32 @@
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
-import {
-  EMPTY_BUILD,
-  loadUserData,
-  readLocalBuild,
-  writeLocalBuild,
-} from '../services/userData';
+import { loadBuild } from '../store/buildSlice';
+import { selectBuildForOwner } from '../store/selectors';
+import { EMPTY_BUILD } from '../constants/build';
 
 export default function BuildSummaryPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { currentUser } = useAuth();
-  const userId = currentUser?.uid;
+  const userId = currentUser?.uid || null;
+  const scope = userId || 'guest';
+  const dispatch = useDispatch();
   const routeBuild = location.state?.owner === (userId || null)
     ? location.state?.build
     : null;
-  const [savedBuild, setSavedBuild] = useState(() => ({
-    owner: null,
-    value: { ...EMPTY_BUILD, ...(readLocalBuild(null)?.build || {}) },
-    error: '',
-  }));
-  const hasSavedBuild = savedBuild.owner === (userId || null);
+  const savedBuild = useSelector((state) => selectBuildForOwner(state, scope));
   const build = routeBuild
     ? { ...EMPTY_BUILD, ...routeBuild }
-    : hasSavedBuild ? savedBuild.value : EMPTY_BUILD;
-  const loading = Boolean(userId && !routeBuild && !hasSavedBuild);
-  const error = hasSavedBuild ? savedBuild.error : '';
+    : savedBuild.build;
+  const loading = !routeBuild
+    && (savedBuild.loadStatus === 'idle' || savedBuild.loadStatus === 'loading');
+  const error = savedBuild.loadError || '';
 
   useEffect(() => {
-    let ignore = false;
-
-    if (!userId || routeBuild) return () => { ignore = true; };
-
-    const localBuild = readLocalBuild(userId);
-    if (localBuild?.pending || !navigator.onLine) {
-      Promise.resolve().then(() => {
-        if (ignore) return;
-        setSavedBuild({
-          owner: userId,
-          value: { ...EMPTY_BUILD, ...(localBuild?.build || {}) },
-          error: '',
-        });
-      });
-      return () => { ignore = true; };
-    }
-
-    loadUserData(userId)
-      .then(({ build: savedBuild }) => {
-        if (!ignore) {
-          const normalizedBuild = { ...EMPTY_BUILD, ...savedBuild };
-          try {
-            writeLocalBuild(userId, normalizedBuild);
-          } catch (storageError) {
-            console.error('Failed to save a local copy of the build:', storageError);
-          }
-          setSavedBuild({ owner: userId, value: normalizedBuild, error: '' });
-        }
-      })
-      .catch((loadError) => {
-        if (!ignore) {
-          console.error('Failed to load saved build:', loadError);
-          setSavedBuild(localBuild
-            ? {
-                owner: userId,
-                value: { ...EMPTY_BUILD, ...localBuild.build },
-                error: 'Could not reach Firebase. Showing the saved copy from this device.',
-              }
-            : {
-                owner: userId,
-                value: { ...EMPTY_BUILD },
-                error: 'Could not load your saved build from Firebase.',
-              });
-        }
-      });
-
-    return () => { ignore = true; };
-  }, [routeBuild, userId]);
+    if (!routeBuild) dispatch(loadBuild({ userId }));
+  }, [dispatch, routeBuild, userId]);
 
   let totalCost = 0;
   let cpuTdp = 0;
@@ -122,6 +72,15 @@ export default function BuildSummaryPage() {
     <div style={{ padding: '40px', maxWidth: '800px', margin: '0 auto', color: '#fff' }}>
       <h1>📦 Build Summary & Export</h1>
       {error && <p role="alert" style={{ color: '#f87171' }}>{error}</p>}
+      {error && (
+        <button
+          type="button"
+          onClick={() => dispatch(loadBuild({ userId, force: true }))}
+          style={{ marginTop: '8px', padding: '8px 16px', cursor: 'pointer' }}
+        >
+          Retry
+        </button>
+      )}
       {!userId && !routeBuild && (
         <p style={{ color: '#9ca3af' }}>
           This build is saved on this device. <Link to="/login" style={{ color: '#60a5fa' }}>Sign in</Link> to sync builds across devices.

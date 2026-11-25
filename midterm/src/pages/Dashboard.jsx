@@ -1,87 +1,61 @@
 import { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
-import { fetchComponents } from '../services/api';
 import { useAuth } from '../context/useAuth';
+import { fetchCatalog } from '../store/catalogSlice';
+import {
+  selectCatalogError,
+  selectCatalogItems,
+  selectCatalogIsCached,
+  selectCatalogStatus,
+  selectDashboardStats,
+} from '../store/selectors';
 
 export function Dashboard() {
-  const [catalogResult, setCatalogResult] = useState({
-    key: null,
-    components: [],
-    error: null,
-    isCached: false,
-  });
-
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState('All');
   const { currentUser } = useAuth();
-  const userId = currentUser?.uid;
-  const catalogKey = userId || 'guest';
-  const loading = catalogResult.key !== catalogKey;
-  const error = loading ? null : catalogResult.error;
-  const components = loading ? [] : catalogResult.components;
-  const isCached = !loading && catalogResult.isCached;
+  const userId = currentUser?.uid || null;
+  const scope = userId || 'guest';
+  const dispatch = useDispatch();
+  const catalogStatus = useSelector((state) => selectCatalogStatus(state, scope));
+  const catalogError = useSelector((state) => selectCatalogError(state, scope));
+  const catalogItems = useSelector((state) => selectCatalogItems(state, scope));
+  const isCached = useSelector((state) => selectCatalogIsCached(state, scope));
+  const stats = useSelector((state) => selectDashboardStats(
+    state,
+    scope,
+    selectedCategoryFilter,
+  ));
+  const loading = catalogStatus === 'idle'
+    || (catalogStatus === 'loading' && catalogItems.length === 0 && !catalogError);
 
   useEffect(() => {
-    let ignore = false;
-
-    fetchComponents(userId)
-      .then(({ components: data, isCached: usingCache }) => {
-        if (!ignore) {
-          setCatalogResult({
-            key: catalogKey,
-            components: data,
-            error: null,
-            isCached: usingCache,
-          });
-        }
-      })
-      .catch((err) => {
-        if (!ignore) {
-          setCatalogResult({
-            key: catalogKey,
-            components: [],
-            error: err.message || 'Failed to load dashboard data',
-            isCached: false,
-          });
-        }
-      });
-
-    return () => {
-      ignore = true;
-    };
-  }, [userId, catalogKey]);
+    dispatch(fetchCatalog({ userId }));
+  }, [dispatch, userId]);
 
   if (loading) {
     return <div style={{ color: '#fff', padding: '40px', textAlign: 'center' }}>Loading dashboard analytics...</div>;
   }
 
-  if (error) {
-    return <div style={{ color: '#f87171', padding: '40px', textAlign: 'center' }}>{error}</div>;
+  if (catalogError && catalogItems.length === 0) {
+    return (
+      <div style={{ color: '#f87171', padding: '40px', textAlign: 'center' }}>
+        <p role="alert">{catalogError}</p>
+        <button type="button" onClick={() => dispatch(fetchCatalog({ userId, force: true }))}>
+          Retry
+        </button>
+      </div>
+    );
   }
 
-  const filteredData = selectedCategoryFilter === 'All' 
-    ? components 
-    : components.filter((item) => item.category === selectedCategoryFilter);
-
-  const totalItems = filteredData.length;
-  const avgPrice = totalItems > 0 ? (filteredData.reduce((acc, item) => acc + (Number(item.price) || 0), 0) / totalItems).toFixed(2) : 0;
-  const avgTdp = totalItems > 0 ? (filteredData.reduce((acc, item) => acc + (Number(item.tdp) || 0), 0) / totalItems).toFixed(1) : 0;
-  const maxPriceItem = filteredData.reduce((max, item) => (Number(item.price || 0) > Number(max?.price || 0) ? item : max), filteredData[0]);
-
-  //Data Breakdowns
-  const categoryBreakdown = components.reduce((acc, item) => {
-    const cat = item.category || 'Other';
-    acc[cat] = (acc[cat] || 0) + 1;
-    return acc;
-  }, {});
-
-  const tdpBreakdown = filteredData.reduce((acc, item) => {
-    const tdp = item.tdp || 0;
-    if (tdp === 0) acc['No TDP / N/A']++;
-    else if (tdp < 65) acc['Low Power (<65W)']++;
-    else if (tdp <= 150) acc['Mid Power (65W - 150W)']++;
-    else acc['High Power (>150W)']++;
-    return acc;
-  }, { 'No TDP / N/A': 0, 'Low Power (<65W)': 0, 'Mid Power (65W - 150W)': 0, 'High Power (>150W)': 0 });
+  const {
+    total,
+    averagePrice,
+    averageTdp,
+    maxPriceItem,
+    categoryBreakdown,
+    tdpBreakdown,
+  } = stats;
 
   return (
     <div style={{ padding: '24px', maxWidth: '1280px', margin: '0 auto', color: '#fff' }}>
@@ -90,17 +64,18 @@ export function Dashboard() {
           Dashboard statistics use the saved public catalog.
         </p>
       )}
+      {catalogError && <p role="alert" className="cached-data-notice">{catalogError}</p>}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <h1 style={{ fontSize: '28px', margin: 0 }}>System Dashboard & Analytics</h1>
           <p style={{ color: '#9ca3af', margin: '4px 0 0 0' }}>Overview of hardware statistics, breakdowns, and metrics.</p>
         </div>
-        
+
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <label style={{ fontSize: '14px', color: '#d1d5db' }}>Filter Stats By:</label>
-          <select 
-            value={selectedCategoryFilter} 
-            onChange={(e) => setSelectedCategoryFilter(e.target.value)}
+          <select
+            value={selectedCategoryFilter}
+            onChange={(event) => setSelectedCategoryFilter(event.target.value)}
             style={{ padding: '8px 12px', backgroundColor: '#1f2937', color: '#fff', border: '1px solid #374151', borderRadius: '6px' }}
           >
             <option value="All">All Categories</option>
@@ -115,15 +90,15 @@ export function Dashboard() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '32px' }}>
         <div style={{ backgroundColor: '#1f2937', padding: '20px', borderRadius: '8px', border: '1px solid #374151' }}>
           <p style={{ color: '#9ca3af', margin: '0 0 8px 0', fontSize: '14px' }}>Total Items (Filtered)</p>
-          <h2 style={{ fontSize: '32px', margin: 0, color: '#60a5fa' }}>{totalItems}</h2>
+          <h2 style={{ fontSize: '32px', margin: 0, color: '#60a5fa' }}>{total}</h2>
         </div>
         <div style={{ backgroundColor: '#1f2937', padding: '20px', borderRadius: '8px', border: '1px solid #374151' }}>
           <p style={{ color: '#9ca3af', margin: '0 0 8px 0', fontSize: '14px' }}>Average Price</p>
-          <h2 style={{ fontSize: '32px', margin: 0, color: '#34d399' }}>${avgPrice}</h2>
+          <h2 style={{ fontSize: '32px', margin: 0, color: '#34d399' }}>${averagePrice}</h2>
         </div>
         <div style={{ backgroundColor: '#1f2937', padding: '20px', borderRadius: '8px', border: '1px solid #374151' }}>
           <p style={{ color: '#9ca3af', margin: '0 0 8px 0', fontSize: '14px' }}>Average TDP / Power</p>
-          <h2 style={{ fontSize: '32px', margin: 0, color: '#f472b6' }}>{avgTdp}W</h2>
+          <h2 style={{ fontSize: '32px', margin: 0, color: '#f472b6' }}>{averageTdp}W</h2>
         </div>
         <div style={{ backgroundColor: '#1f2937', padding: '20px', borderRadius: '8px', border: '1px solid #374151' }}>
           <p style={{ color: '#9ca3af', margin: '0 0 8px 0', fontSize: '14px' }}>Most Expensive Item</p>
@@ -138,7 +113,6 @@ export function Dashboard() {
         </div>
       </div>
 
-      {/* Data Breakdowns */}
       <div className="dashboard-breakdowns">
         <div style={{ backgroundColor: '#1f2937', padding: '20px', borderRadius: '8px', border: '1px solid #374151' }}>
           <h3 style={{ fontSize: '18px', marginTop: 0, marginBottom: '16px', borderBottom: '1px solid #374151', paddingBottom: '8px' }}>
@@ -169,7 +143,6 @@ export function Dashboard() {
         </div>
       </div>
 
-      {/* Quick Links */}
       <div style={{ marginTop: '32px', textAlign: 'center' }}>
         <Link to="/items" style={{ padding: '12px 24px', backgroundColor: '#2563eb', color: '#fff', textDecoration: 'none', borderRadius: '6px', fontWeight: 'bold', display: 'inline-block' }}>
           Go to Hardware Catalog →

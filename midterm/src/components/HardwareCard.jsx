@@ -16,7 +16,7 @@ const getBadgeColor = (category) => {
   }
 };
 
-export const HardwareCard = ({ item, onAddToBuild }) => {
+export const HardwareCard = ({ item, onAddToBuild, disabled = false }) => {
   const badgeColor = getBadgeColor(item.category);
 
   return (
@@ -48,7 +48,13 @@ export const HardwareCard = ({ item, onAddToBuild }) => {
           Details
         </Link>
         <button 
-          style={styles.addBtn} 
+          type="button"
+          disabled={disabled}
+          style={{
+            ...styles.addBtn,
+            cursor: disabled ? 'not-allowed' : 'pointer',
+            opacity: disabled ? 0.6 : 1,
+          }}
           onClick={(e) => {
             e.stopPropagation();
             onAddToBuild(item);

@@ -74,7 +74,10 @@ function mergeCatalog(publicComponents, customComponents = []) {
   const uniqueMap = new Map();
   [...publicComponents, ...customComponents].forEach((item) => {
     if (item && item.id && item.category !== 'Storage') {
-      uniqueMap.set(String(item.id), item);
+      const serializableItem = Object.fromEntries(
+        Object.entries(item).filter(([key]) => key !== 'createdAt'),
+      );
+      uniqueMap.set(String(item.id), serializableItem);
     }
   });
   return Array.from(uniqueMap.values());
