@@ -15,7 +15,7 @@
     "name": "selectors"
   },
   "index.html": {
-    "file": "assets/index-DwLVRDwj.js",
+    "file": "assets/index-CLbaX09l.js",
     "name": "index",
     "src": "index.html",
     "isEntry": true,
@@ -39,7 +39,7 @@
       "src/services/api.js"
     ],
     "css": [
-      "assets/index-DMSVarfX.css"
+      "assets/index-e_BwaHD-.css"
     ]
   },
   "src/pages/About.jsx": {
@@ -52,7 +52,7 @@
     ]
   },
   "src/pages/BuildSummaryPage.jsx": {
-    "file": "assets/BuildSummaryPage-BsfQnaGp.js",
+    "file": "assets/BuildSummaryPage-C9xNmtrg.js",
     "name": "BuildSummaryPage",
     "src": "src/pages/BuildSummaryPage.jsx",
     "isDynamicEntry": true,
@@ -64,7 +64,7 @@
     ]
   },
   "src/pages/Dashboard.jsx": {
-    "file": "assets/Dashboard-b_8LIIay.js",
+    "file": "assets/Dashboard-DH5p4_3B.js",
     "name": "Dashboard",
     "src": "src/pages/Dashboard.jsx",
     "isDynamicEntry": true,
@@ -85,7 +85,7 @@
     ]
   },
   "src/pages/ItemDetails.jsx": {
-    "file": "assets/ItemDetails-D7VWzEAI.js",
+    "file": "assets/ItemDetails-H4N8Pyi5.js",
     "name": "ItemDetails",
     "src": "src/pages/ItemDetails.jsx",
     "isDynamicEntry": true,
@@ -97,7 +97,7 @@
     ]
   },
   "src/pages/ItemsList.jsx": {
-    "file": "assets/ItemsList-BASzImpJ.js",
+    "file": "assets/ItemsList-CLKxS0lr.js",
     "name": "ItemsList",
     "src": "src/pages/ItemsList.jsx",
     "isDynamicEntry": true,
@@ -109,7 +109,7 @@
     ]
   },
   "src/pages/Login.jsx": {
-    "file": "assets/Login-B-EiuEvX.js",
+    "file": "assets/Login-noZyOu4Z.js",
     "name": "Login",
     "src": "src/pages/Login.jsx",
     "isDynamicEntry": true,
@@ -137,7 +137,7 @@
     ]
   },
   "src/pages/Profile.jsx": {
-    "file": "assets/Profile-RkhmD5zD.js",
+    "file": "assets/Profile-DPMwGFgc.js",
     "name": "Profile",
     "src": "src/pages/Profile.jsx",
     "isDynamicEntry": true,
@@ -147,7 +147,7 @@
     ]
   },
   "src/pages/Signup.jsx": {
-    "file": "assets/Signup-3al2Akm0.js",
+    "file": "assets/Signup-BuQA2CwF.js",
     "name": "Signup",
     "src": "src/pages/Signup.jsx",
     "isDynamicEntry": true,
@@ -157,7 +157,7 @@
     ]
   },
   "src/services/api.js": {
-    "file": "assets/api-D6tFQIM1.js",
+    "file": "assets/api-DxnHjWhD.js",
     "name": "api",
     "src": "src/services/api.js",
     "isDynamicEntry": true,
@@ -166,7 +166,7 @@
     ]
   },
   "src/services/userData.js": {
-    "file": "assets/userData-CPXnT_lv.js",
+    "file": "assets/userData-DRA6tqri.js",
     "name": "userData",
     "src": "src/services/userData.js",
     "isDynamicEntry": true,
