@@ -1,27 +1,47 @@
 {
-  "_jsx-runtime-Bl748f_c.js": {
-    "file": "assets/jsx-runtime-Bl748f_c.js",
-    "name": "jsx-runtime"
-  },
-  "_redux-toolkit.modern-Dkoz7kUx.js": {
-    "file": "assets/redux-toolkit.modern-Dkoz7kUx.js",
-    "name": "redux-toolkit.modern",
+  "_AddHardwareForm-BqBYSk1Q.js": {
+    "file": "assets/AddHardwareForm-BqBYSk1Q.js",
+    "name": "AddHardwareForm",
     "imports": [
-      "_jsx-runtime-Bl748f_c.js"
+      "_jsx-runtime-D3jfb0Ew.js"
     ]
   },
-  "_selectors-lEQ-KRe2.js": {
-    "file": "assets/selectors-lEQ-KRe2.js",
+  "_index.esm-BbfH3Kqc.js": {
+    "file": "assets/index.esm-BbfH3Kqc.js",
+    "name": "index.esm",
+    "imports": [
+      "_jsx-runtime-D3jfb0Ew.js"
+    ]
+  },
+  "_jsx-runtime-D3jfb0Ew.js": {
+    "file": "assets/jsx-runtime-D3jfb0Ew.js",
+    "name": "jsx-runtime"
+  },
+  "_preload-helper-CzKt-C0D.js": {
+    "file": "assets/preload-helper-CzKt-C0D.js",
+    "name": "preload-helper"
+  },
+  "_redux-toolkit.modern-BwcSMj1H.js": {
+    "file": "assets/redux-toolkit.modern-BwcSMj1H.js",
+    "name": "redux-toolkit.modern",
+    "imports": [
+      "_jsx-runtime-D3jfb0Ew.js"
+    ]
+  },
+  "_selectors-D7XKhIB5.js": {
+    "file": "assets/selectors-D7XKhIB5.js",
     "name": "selectors"
   },
   "index.html": {
-    "file": "assets/index-CLbaX09l.js",
+    "file": "assets/index-DR7aFgr_.js",
     "name": "index",
     "src": "index.html",
     "isEntry": true,
     "imports": [
-      "_jsx-runtime-Bl748f_c.js",
-      "_redux-toolkit.modern-Dkoz7kUx.js"
+      "_jsx-runtime-D3jfb0Ew.js",
+      "_preload-helper-CzKt-C0D.js",
+      "_redux-toolkit.modern-BwcSMj1H.js",
+      "_index.esm-BbfH3Kqc.js"
     ],
     "dynamicImports": [
       "src/services/userData.js",
@@ -36,6 +56,7 @@
       "src/pages/Signup.jsx",
       "src/pages/Profile.jsx",
       "src/pages/Offline.jsx",
+      "src/pages/CustomHardware.jsx",
       "src/services/api.js"
     ],
     "css": [
@@ -43,121 +64,140 @@
     ]
   },
   "src/pages/About.jsx": {
-    "file": "assets/About-CQMcLltd.js",
+    "file": "assets/About-CkmestsF.js",
     "name": "About",
     "src": "src/pages/About.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_jsx-runtime-Bl748f_c.js"
+      "_jsx-runtime-D3jfb0Ew.js",
+      "index.html"
     ]
   },
   "src/pages/BuildSummaryPage.jsx": {
-    "file": "assets/BuildSummaryPage-C9xNmtrg.js",
+    "file": "assets/BuildSummaryPage-DKb0D9_O.js",
     "name": "BuildSummaryPage",
     "src": "src/pages/BuildSummaryPage.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_jsx-runtime-Bl748f_c.js",
-      "_redux-toolkit.modern-Dkoz7kUx.js",
-      "_selectors-lEQ-KRe2.js",
+      "_jsx-runtime-D3jfb0Ew.js",
+      "_redux-toolkit.modern-BwcSMj1H.js",
+      "_selectors-D7XKhIB5.js",
       "index.html"
     ]
   },
+  "src/pages/CustomHardware.jsx": {
+    "file": "assets/CustomHardware-DLMSLOcK.js",
+    "name": "CustomHardware",
+    "src": "src/pages/CustomHardware.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-D3jfb0Ew.js",
+      "_redux-toolkit.modern-BwcSMj1H.js",
+      "index.html",
+      "_AddHardwareForm-BqBYSk1Q.js",
+      "src/services/userData.js"
+    ]
+  },
   "src/pages/Dashboard.jsx": {
-    "file": "assets/Dashboard-DH5p4_3B.js",
+    "file": "assets/Dashboard-ldkzDBvP.js",
     "name": "Dashboard",
     "src": "src/pages/Dashboard.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_jsx-runtime-Bl748f_c.js",
-      "_redux-toolkit.modern-Dkoz7kUx.js",
-      "_selectors-lEQ-KRe2.js",
+      "_jsx-runtime-D3jfb0Ew.js",
+      "_redux-toolkit.modern-BwcSMj1H.js",
+      "_selectors-D7XKhIB5.js",
       "index.html"
     ]
   },
   "src/pages/Home.jsx": {
-    "file": "assets/Home--PP_7Oxe.js",
+    "file": "assets/Home-CLcD5lSJ.js",
     "name": "Home",
     "src": "src/pages/Home.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_jsx-runtime-Bl748f_c.js"
+      "_jsx-runtime-D3jfb0Ew.js",
+      "index.html"
     ]
   },
   "src/pages/ItemDetails.jsx": {
-    "file": "assets/ItemDetails-H4N8Pyi5.js",
+    "file": "assets/ItemDetails-mCIGz8D_.js",
     "name": "ItemDetails",
     "src": "src/pages/ItemDetails.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_jsx-runtime-Bl748f_c.js",
-      "_redux-toolkit.modern-Dkoz7kUx.js",
-      "_selectors-lEQ-KRe2.js",
+      "_jsx-runtime-D3jfb0Ew.js",
+      "_redux-toolkit.modern-BwcSMj1H.js",
+      "_selectors-D7XKhIB5.js",
       "index.html"
     ]
   },
   "src/pages/ItemsList.jsx": {
-    "file": "assets/ItemsList-CLKxS0lr.js",
+    "file": "assets/ItemsList-CpBe8ZYM.js",
     "name": "ItemsList",
     "src": "src/pages/ItemsList.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_jsx-runtime-Bl748f_c.js",
-      "_redux-toolkit.modern-Dkoz7kUx.js",
-      "_selectors-lEQ-KRe2.js",
-      "index.html"
+      "_jsx-runtime-D3jfb0Ew.js",
+      "_redux-toolkit.modern-BwcSMj1H.js",
+      "_selectors-D7XKhIB5.js",
+      "index.html",
+      "_AddHardwareForm-BqBYSk1Q.js"
     ]
   },
   "src/pages/Login.jsx": {
-    "file": "assets/Login-noZyOu4Z.js",
+    "file": "assets/Login-C9LZ2znK.js",
     "name": "Login",
     "src": "src/pages/Login.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_jsx-runtime-Bl748f_c.js",
+      "_jsx-runtime-D3jfb0Ew.js",
       "index.html"
     ]
   },
   "src/pages/NotFound.jsx": {
-    "file": "assets/NotFound-DXZa19ag.js",
+    "file": "assets/NotFound-Ud4rpUwp.js",
     "name": "NotFound",
     "src": "src/pages/NotFound.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_jsx-runtime-Bl748f_c.js"
+      "_jsx-runtime-D3jfb0Ew.js",
+      "index.html"
     ]
   },
   "src/pages/Offline.jsx": {
-    "file": "assets/Offline-BdMfxjKu.js",
+    "file": "assets/Offline-BEb5ykNU.js",
     "name": "Offline",
     "src": "src/pages/Offline.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_jsx-runtime-Bl748f_c.js"
+      "_jsx-runtime-D3jfb0Ew.js",
+      "index.html"
     ]
   },
   "src/pages/Profile.jsx": {
-    "file": "assets/Profile-DPMwGFgc.js",
+    "file": "assets/Profile-DBtljoUv.js",
     "name": "Profile",
     "src": "src/pages/Profile.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_jsx-runtime-Bl748f_c.js",
-      "index.html"
+      "_jsx-runtime-D3jfb0Ew.js",
+      "index.html",
+      "src/services/userData.js"
     ]
   },
   "src/pages/Signup.jsx": {
-    "file": "assets/Signup-BuQA2CwF.js",
+    "file": "assets/Signup-ruP8Ovza.js",
     "name": "Signup",
     "src": "src/pages/Signup.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_jsx-runtime-Bl748f_c.js",
+      "_jsx-runtime-D3jfb0Ew.js",
       "index.html"
     ]
   },
   "src/services/api.js": {
-    "file": "assets/api-DxnHjWhD.js",
+    "file": "assets/api-DiDQWCWj.js",
     "name": "api",
     "src": "src/services/api.js",
     "isDynamicEntry": true,
@@ -166,12 +206,17 @@
     ]
   },
   "src/services/userData.js": {
-    "file": "assets/userData-DRA6tqri.js",
+    "file": "assets/userData-Cd_sZutW.js",
     "name": "userData",
     "src": "src/services/userData.js",
     "isDynamicEntry": true,
     "imports": [
+      "_preload-helper-CzKt-C0D.js",
+      "_index.esm-BbfH3Kqc.js",
       "index.html"
+    ],
+    "dynamicImports": [
+      "_index.esm-BbfH3Kqc.js"
     ]
   }
 }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pc-builder-static-3d186aeb4950';
+const CACHE_NAME = 'pc-builder-static-5d97ec6af144';
 const PUBLIC_DATA_CACHE = 'pc-builder-public-data-v1';
 const PUBLIC_DATA_MAX_ENTRIES = 50;
 const PUBLIC_DATA_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
