@@ -15,6 +15,9 @@ export default function CustomHardware() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [editing, setEditing] = useState(null);
+  const [deleteCandidate, setDeleteCandidate] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
   const status = useSelector((state) => (
     currentUser ? state.customHardware.byUser[currentUser.uid] : null
   ));
@@ -62,10 +65,25 @@ export default function CustomHardware() {
     )));
   };
 
-  const handleDelete = async (itemId) => {
-    if (!window.confirm('Delete this custom hardware item?')) return;
-    await dispatch(deleteCustomHardware({ itemId, userId: currentUser.uid })).unwrap();
-    setItems((previous) => previous.filter((item) => String(item.id) !== String(itemId)));
+  const handleDelete = async () => {
+    if (!deleteCandidate) return;
+
+    setIsDeleting(true);
+    setDeleteError('');
+    try {
+      await dispatch(deleteCustomHardware({
+        itemId: deleteCandidate.id,
+        userId: currentUser.uid,
+      })).unwrap();
+      setItems((previous) => previous.filter(
+        (item) => String(item.id) !== String(deleteCandidate.id),
+      ));
+      setDeleteCandidate(null);
+    } catch (deleteFailure) {
+      setDeleteError(deleteFailure.message || 'Failed to delete custom hardware.');
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   if (loading) return <div style={{ color: '#fff', padding: '40px', textAlign: 'center' }}>Loading custom hardware...</div>;
@@ -90,7 +108,16 @@ export default function CustomHardware() {
               <p>{item.category} - ${item.price}</p>
               <div style={{ display: 'flex', gap: '8px' }}>
                 <button type="button" onClick={() => setEditing(item)} style={{ padding: '8px 12px', cursor: 'pointer' }}>Edit</button>
-                <button type="button" onClick={() => handleDelete(item.id)} style={{ padding: '8px 12px', background: '#dc2626', color: '#fff', border: 'none', cursor: 'pointer' }}>Delete</button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDeleteError('');
+                    setDeleteCandidate(item);
+                  }}
+                  style={{ padding: '8px 12px', background: '#dc2626', color: '#fff', border: 'none', cursor: 'pointer' }}
+                >
+                  Delete
+                </button>
               </div>
             </article>
           ))}
@@ -102,6 +129,40 @@ export default function CustomHardware() {
           onClose={() => setEditing(null)}
           onAdd={handleUpdate}
         />
+      )}
+      {deleteCandidate && (
+        <div className="confirmation-backdrop">
+          <section
+            className="confirmation-dialog"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="delete-dialog-title"
+            aria-describedby="delete-dialog-description"
+          >
+            <h2 id="delete-dialog-title">Delete custom hardware?</h2>
+            <p id="delete-dialog-description">
+              This will permanently remove <strong>{deleteCandidate.name}</strong> from your account.
+            </p>
+            {deleteError && <p className="confirmation-error" role="alert">{deleteError}</p>}
+            <div className="confirmation-actions">
+              <button
+                type="button"
+                onClick={() => setDeleteCandidate(null)}
+                disabled={isDeleting}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="confirmation-delete"
+                onClick={handleDelete}
+                disabled={isDeleting}
+              >
+                {isDeleting ? 'Deleting...' : 'Delete'}
+              </button>
+            </div>
+          </section>
+        </div>
       )}
     </div>
   );
