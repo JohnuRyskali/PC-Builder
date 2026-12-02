@@ -1,15 +1,15 @@
 import { useState } from 'react';
 
-export function useAddHardwareForm({ onAdd, onClose }) {
-  const [category, setCategory] = useState('CPU');
+export function useAddHardwareForm({ onAdd, onClose, initialItem = null }) {
+  const [category, setCategory] = useState(initialItem?.category || 'CPU');
   const [submissionError, setSubmissionError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [name, setName] = useState('');
-  const [price, setPrice] = useState('');
-  const [socket, setSocket] = useState('');
-  const [ramType, setRamType] = useState('DDR4');
-  const [tdp, setTdp] = useState('');
-  const [vram, setVram] = useState('');
+  const [name, setName] = useState(initialItem?.name || '');
+  const [price, setPrice] = useState(initialItem?.price?.toString() || '');
+  const [socket, setSocket] = useState(initialItem?.socket || '');
+  const [ramType, setRamType] = useState(initialItem?.ram_type || 'DDR4');
+  const [tdp, setTdp] = useState(initialItem?.tdp?.toString() || '');
+  const [vram, setVram] = useState(initialItem?.vram?.toString() || '');
 
   const handleCategoryChange = (event) => {
     setCategory(event.target.value);

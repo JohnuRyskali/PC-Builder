@@ -18,6 +18,9 @@ const getBadgeColor = (category) => {
 
 export const HardwareCard = ({ item, onAddToBuild, disabled = false }) => {
   const badgeColor = getBadgeColor(item.category);
+  const searchQuery = encodeURIComponent(item.name);
+  const usedListingUrl = `https://www.olx.kz/list/?q=${searchQuery}`;
+  const newProductUrl = `https://www.dns-shop.ru/search/?q=${searchQuery}`;
 
   return (
     <div className="hardware-card" style={styles.card}>
@@ -63,6 +66,28 @@ export const HardwareCard = ({ item, onAddToBuild, disabled = false }) => {
           + Add to Build
         </button>
       </div>
+
+      <details className="hardware-buy-options">
+        <summary>Where to buy</summary>
+        <div className="hardware-buy-options-menu">
+          <a
+            href={usedListingUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Search OLX.kz for used ${item.name}`}
+          >
+            Used · OLX.kz
+          </a>
+          <a
+            href={newProductUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Search DNS for new ${item.name}`}
+          >
+            New · DNS
+          </a>
+        </div>
+      </details>
     </div>
   );
 };

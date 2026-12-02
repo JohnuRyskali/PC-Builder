@@ -12,6 +12,15 @@ export default function Signup() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (password.length < 8) {
+      return setError('Password must contain at least 8 characters');
+    }
+    if (!/[0-9]/.test(password)) {
+      return setError('Password must contain at least one number');
+    }
+    if (!/[^A-Za-z0-9]/.test(password)) {
+      return setError('Password must contain at least one special character');
+    }
     if (password !== confirmPassword) {
       return setError('Passwords do not match');
     }

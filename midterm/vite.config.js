@@ -27,6 +27,39 @@ const publicCatalogEndpoints = new Map([
   ]),
 ])
 
+function applyQueryParams(catalog, searchParams) {
+  const search = (searchParams.get('search') || '').trim().toLowerCase()
+  const category = searchParams.get('category')
+  const brand = searchParams.get('brand')
+  const socket = searchParams.get('socket')
+  const ramType = searchParams.get('ramType')
+  const maxPrice = Number(searchParams.get('maxPrice'))
+  const sort = searchParams.get('sort') || 'name-asc'
+  const page = Math.max(1, Number(searchParams.get('page')) || 1)
+  const pageSize = Math.max(1, Math.min(100, Number(searchParams.get('pageSize')) || 12))
+
+  let items = catalog.filter((item) => (
+    (!search || item.name.toLowerCase().includes(search))
+    && (!category || category === 'All' || item.category === category)
+    && (!brand || brand === 'All' || item.brand === brand)
+    && (!socket || socket === 'All' || item.socket === socket)
+    && (!ramType || ramType === 'All' || item.ram_type === ramType)
+    && (!Number.isFinite(maxPrice) || maxPrice <= 0 || Number(item.price) <= maxPrice)
+  ))
+
+  items.sort((a, b) => {
+    if (sort === 'price-desc') return (b.price || 0) - (a.price || 0)
+    if (sort === 'price-asc') return (a.price || 0) - (b.price || 0)
+    if (sort === 'name-desc') return b.name.localeCompare(a.name)
+    if (sort === 'tdp-desc') return (b.tdp || 0) - (a.tdp || 0)
+    if (sort === 'tdp-asc') return (a.tdp || 0) - (b.tdp || 0)
+    return a.name.localeCompare(b.name)
+  })
+
+  const start = (page - 1) * pageSize
+  return items.slice(start, start + pageSize)
+}
+
 function publicCatalogPlugin() {
   let buildVersion = ''
 
@@ -38,6 +71,21 @@ function publicCatalogPlugin() {
         const endpointPath = pathname.startsWith(publicBase)
           ? pathname.slice(publicBase.length)
           : pathname.replace(/^\/+/, '')
+        if (endpointPath === 'api/public/components.json') {
+          const searchParams = new URL(request.url || '/', 'http://vite.local').searchParams
+          if (searchParams.size === 0) {
+            response.statusCode = 200
+            response.setHeader('Content-Type', 'application/json; charset=utf-8')
+            response.setHeader('Cache-Control', 'no-store')
+            response.end(JSON.stringify(publicCatalog))
+            return
+          }
+          response.statusCode = 200
+          response.setHeader('Content-Type', 'application/json; charset=utf-8')
+          response.setHeader('Cache-Control', 'no-store')
+          response.end(JSON.stringify(applyQueryParams(publicCatalog, searchParams)))
+          return
+        }
         const body = publicCatalogEndpoints.get(endpointPath)
 
         if (body === undefined) {

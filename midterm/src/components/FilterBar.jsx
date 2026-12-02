@@ -5,6 +5,16 @@ export const FilterBar = ({
   onSearchChange,
   selectedCategory,
   onCategoryChange,
+  selectedBrand = 'All',
+  onBrandChange,
+  selectedSocket = 'All',
+  onSocketChange,
+  selectedRamType = 'All',
+  onRamTypeChange,
+  maxPrice = '',
+  onMaxPriceChange,
+  pageSize = 12,
+  onPageSizeChange,
   sortBy,
   onSortChange
 }) => {
@@ -32,6 +42,45 @@ export const FilterBar = ({
           </button>
         ))}
       </div>
+
+      <select value={selectedBrand} onChange={(event) => onBrandChange?.(event.target.value)} style={styles.sortSelect}>
+        <option value="All">All Brands</option>
+        <option value="AMD">AMD</option>
+        <option value="Intel">Intel</option>
+        <option value="ASUS">ASUS</option>
+        <option value="Gigabyte">Gigabyte</option>
+      </select>
+
+      <select value={selectedSocket} onChange={(event) => onSocketChange?.(event.target.value)} style={styles.sortSelect}>
+        <option value="All">All Sockets</option>
+        <option value="AM4">AM4</option>
+        <option value="AM5">AM5</option>
+        <option value="LGA1700">LGA1700</option>
+        <option value="LGA1200">LGA1200</option>
+        <option value="LGA1851">LGA1851</option>
+      </select>
+
+      <select value={selectedRamType} onChange={(event) => onRamTypeChange?.(event.target.value)} style={styles.sortSelect}>
+        <option value="All">All RAM Types</option>
+        <option value="DDR4">DDR4</option>
+        <option value="DDR5">DDR5</option>
+      </select>
+
+      <input
+        type="number"
+        min="1"
+        value={maxPrice}
+        onChange={(event) => onMaxPriceChange?.(event.target.value)}
+        placeholder="Max price"
+        style={styles.sortSelect}
+        aria-label="Maximum price"
+      />
+
+      <select value={pageSize} onChange={(event) => onPageSizeChange?.(Number(event.target.value))} style={styles.sortSelect}>
+        <option value="12">12 per page</option>
+        <option value="24">24 per page</option>
+        <option value="48">48 per page</option>
+      </select>
 
       <select
         value={sortBy}

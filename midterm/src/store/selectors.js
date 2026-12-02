@@ -30,6 +30,15 @@ export const selectCatalogIsCached = (state, scope = 'guest') => (
   Boolean(selectCatalogForScope(state, scope)?.isCached)
 );
 
+export const selectCatalogMeta = (state, scope = 'guest') => {
+  const catalog = selectCatalogForScope(state, scope);
+  return {
+    total: catalog?.total ?? catalog?.items?.length ?? 0,
+    page: catalog?.page ?? 1,
+    pageSize: catalog?.pageSize ?? 12,
+  };
+};
+
 export const selectCatalogNeedsRefresh = (state, scope = 'guest') => (
   Boolean(selectCatalogForScope(state, scope)?.needsRefresh)
 );

@@ -23,6 +23,28 @@ The app uses Redux Toolkit with a single `configureStore` instance, provided at 
 
 The search query remains in the URL, while applying the search filter is debounced. Category, sort, and pagination are also kept in URL/local UI state and derived with Redux selectors.
 
+## Catalog query parameters
+
+The catalog supports URL-synchronized search and filtering:
+
+- `search`
+- `category`
+- `brand`
+- `socket`
+- `ramType`
+- `maxPrice`
+- `sort`
+- `page`
+- `pageSize`
+
+The Vite development server and generated static API implement the same Promise-based catalog operations. The static deployment applies query parameters to the catalog data and exposes separate list/detail JSON resources.
+
+## Custom hardware CRUD
+
+Authenticated users can create, view, update, and delete custom hardware through `/custom-hardware`. Records are stored in Firestore under `users/{uid}/customComponents`, persist across sessions, and are isolated by Firebase Security Rules.
+
+Each catalog card has a "Where to buy" menu with searches for used listings on OLX Kazakhstan and new products on DNS. These links open the marketplace search in a new tab; checkout and listing availability are handled by the marketplace.
+
 ## PWA support
 
 The production build is an installable PWA. Its manifest and square 192px/512px icons are in `public/`; the service worker precaches the built app shell and all route chunks. Static assets use cache-first behavior. The generated public catalog list/detail endpoints use network-first caching, limited to 50 entries with a seven-day expiry. Firebase authentication, custom hardware, and other private user data are never added to the shared service-worker cache.

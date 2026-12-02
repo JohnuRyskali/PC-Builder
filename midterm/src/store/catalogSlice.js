@@ -1,5 +1,9 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import { addCustomHardware } from './customHardwareSlice';
+import {
+  addCustomHardware,
+  deleteCustomHardware,
+  updateCustomHardware,
+} from './customHardwareSlice';
 
 const scopeFor = (userId) => userId || 'guest';
 
@@ -27,12 +31,12 @@ function getCatalog(state, scope) {
 
 export const fetchCatalog = createAsyncThunk(
   'catalog/fetchList',
-  async ({ userId = null } = {}, { rejectWithValue }) => {
+  async ({ userId = null, queryParams = '' } = {}, { rejectWithValue }) => {
     try {
       const { fetchComponents } = await import('../services/api');
       return {
         scope: scopeFor(userId),
-        ...(await fetchComponents(userId)),
+        ...(await fetchComponents(userId, queryParams)),
       };
     } catch (error) {
       return rejectWithValue({
@@ -42,10 +46,10 @@ export const fetchCatalog = createAsyncThunk(
     }
   },
   {
-    condition: ({ userId = null, force = false } = {}, { getState }) => {
+    condition: ({ userId = null } = {}, { getState }) => {
       const catalog = getState().catalog.byScope[scopeFor(userId)];
       if (catalog?.status === 'loading') return false;
-      return force || catalog?.status !== 'fulfilled';
+      return true;
     },
   },
 );
@@ -98,6 +102,9 @@ const catalogSlice = createSlice({
           itemsById.set(String(item.id), item);
         });
         catalog.items = Array.from(itemsById.values());
+        catalog.total = action.payload.total ?? catalog.items.length;
+        catalog.page = action.payload.page ?? 1;
+        catalog.pageSize = action.payload.pageSize ?? catalog.items.length;
         catalog.status = 'fulfilled';
         catalog.error = null;
         catalog.isCached = action.payload.isCached;
@@ -159,6 +166,29 @@ const catalogSlice = createSlice({
         );
         if (existingIndex === -1) catalog.items.push(addedItem);
         else catalog.items[existingIndex] = addedItem;
+      })
+      .addCase(updateCustomHardware.fulfilled, (state, action) => {
+        const catalog = getCatalog(state, scopeFor(action.payload.userId));
+        const updatedItem = action.payload.item;
+        catalog.mutationVersion += 1;
+        catalog.needsRefresh = true;
+        catalog.recentlyAdded = catalog.recentlyAdded.map((item) => (
+          String(item.id) === String(updatedItem.id) ? updatedItem : item
+        ));
+        catalog.items = catalog.items.map((item) => (
+          String(item.id) === String(updatedItem.id) ? updatedItem : item
+        ));
+      })
+      .addCase(deleteCustomHardware.fulfilled, (state, action) => {
+        const catalog = getCatalog(state, scopeFor(action.payload.userId));
+        catalog.mutationVersion += 1;
+        catalog.needsRefresh = true;
+        catalog.recentlyAdded = catalog.recentlyAdded.filter(
+          (item) => String(item.id) !== String(action.payload.itemId),
+        );
+        catalog.items = catalog.items.filter(
+          (item) => String(item.id) !== String(action.payload.itemId),
+        );
       });
   },
 });

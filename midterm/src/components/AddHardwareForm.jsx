@@ -1,6 +1,6 @@
 import { useAddHardwareForm } from '../hooks/useAddHardwareForm';
 
-export function AddHardwareForm({ onAdd, onClose }) {
+export function AddHardwareForm({ onAdd, onClose, initialItem = null }) {
   const {
     category,
     submissionError,
@@ -19,12 +19,12 @@ export function AddHardwareForm({ onAdd, onClose }) {
     setVram,
     handleCategoryChange,
     handleSubmit,
-  } = useAddHardwareForm({ onAdd, onClose });
+  } = useAddHardwareForm({ onAdd, onClose, initialItem });
 
   return (
     <div className="add-hardware-overlay" style={styles.overlay}>
       <form className="add-hardware-form" onSubmit={handleSubmit} style={styles.form}>
-        <h3 style={styles.title}>➕ Add Custom Hardware</h3>
+        <h3 style={styles.title}>{initialItem ? 'Edit Custom Hardware' : 'Add Custom Hardware'}</h3>
         {submissionError && <div role="alert" style={{ color: '#f87171' }}>{submissionError}</div>}
 
         {/* 1. Category */}

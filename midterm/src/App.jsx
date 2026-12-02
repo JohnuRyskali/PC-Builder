@@ -15,6 +15,7 @@ const Login = lazy(() => import('./pages/Login'));
 const Signup = lazy(() => import('./pages/Signup'));
 const Profile = lazy(() => import('./pages/Profile'));
 const Offline = lazy(() => import('./pages/Offline'));
+const CustomHardware = lazy(() => import('./pages/CustomHardware'));
 
 const router = createBrowserRouter([
   {
@@ -37,6 +38,14 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ) 
 },
+      {
+        path: 'custom-hardware',
+        element: (
+          <ProtectedRoute>
+            <CustomHardware />
+          </ProtectedRoute>
+        ),
+      },
       { path: 'summary', element: <BuildSummaryPage /> },
       { path: 'offline', element: <Offline /> },
       { path: '*', element: <NotFound /> },

@@ -65,6 +65,7 @@ export default function RootLayout() {
           {currentUser ? (
             <>
               <NavLink to="profile" style={linkStyle}>Profile</NavLink>
+              <NavLink to="custom-hardware" style={linkStyle}>My Hardware</NavLink>
               <button
                 type="button"
                 onClick={handleLogout}

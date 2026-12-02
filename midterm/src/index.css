@@ -199,6 +199,50 @@ button {
   gap: 16px;
 }
 
+.hardware-buy-options {
+  position: relative;
+  margin-top: 10px;
+}
+
+.hardware-buy-options summary {
+  width: fit-content;
+  min-height: 36px;
+  border: 1px solid #444;
+  border-radius: 6px;
+  padding: 7px 10px;
+  background: #2a2a32;
+  color: #d1d5db;
+  cursor: pointer;
+  font-size: 13px;
+  list-style-position: inside;
+}
+
+.hardware-buy-options-menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.hardware-buy-options-menu a {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  border: 1px solid #374151;
+  border-radius: 6px;
+  padding: 6px 10px;
+  background: #1f2937;
+  color: #bfdbfe;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.hardware-buy-options-menu a:hover,
+.hardware-buy-options-menu a:focus-visible {
+  border-color: #2563eb;
+  background: #172554;
+}
+
 .catalog-actions {
   flex-wrap: wrap;
 }

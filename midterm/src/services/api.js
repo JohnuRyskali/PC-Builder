@@ -4,7 +4,12 @@ import rawRams from '../assets/data/memory.json';
 import rawGpus from '../assets/data/video-card.json';
 import { normalizeCatalog } from './catalogNormalization';
 import { invalidateCache } from './cacheService';
-import { addUserCustomComponent, loadUserData } from './userData';
+import {
+  addUserCustomComponent,
+  deleteUserCustomComponent,
+  loadUserData,
+  updateUserCustomComponent,
+} from './userData';
 
 const PUBLIC_CATALOG_STORAGE_KEY = 'pc_builder_public_catalog_v1';
 const PUBLIC_CATALOG_URL = new URL(
@@ -18,6 +23,46 @@ const normalizeBundledData = () => normalizeCatalog({
   memory: rawRams,
   videoCards: rawGpus,
 });
+
+function applyCatalogQueryParams(catalog, params) {
+  const search = String(params.get('search') || '').trim().toLowerCase();
+  const category = params.get('category');
+  const brand = params.get('brand');
+  const socket = params.get('socket');
+  const ramType = params.get('ramType');
+  const maxPrice = Number(params.get('maxPrice'));
+  const sort = params.get('sort') || 'name-asc';
+  const page = Math.max(1, Number(params.get('page')) || 1);
+  const pageSize = Math.max(1, Math.min(100, Number(params.get('pageSize')) || 12));
+
+  let filtered = catalog.filter((item) => {
+    if (search && !item.name.toLowerCase().includes(search)) return false;
+    if (category && category !== 'All' && item.category !== category) return false;
+    if (brand && brand !== 'All' && item.brand !== brand) return false;
+    if (socket && socket !== 'All' && item.socket !== socket) return false;
+    if (ramType && ramType !== 'All' && item.ram_type !== ramType) return false;
+    if (Number.isFinite(maxPrice) && maxPrice > 0 && Number(item.price) > maxPrice) return false;
+    return true;
+  });
+
+  filtered = [...filtered].sort((a, b) => {
+    if (sort === 'price-desc') return (b.price || 0) - (a.price || 0);
+    if (sort === 'price-asc') return (a.price || 0) - (b.price || 0);
+    if (sort === 'name-desc') return b.name.localeCompare(a.name);
+    if (sort === 'tdp-desc') return (b.tdp || 0) - (a.tdp || 0);
+    if (sort === 'tdp-asc') return (a.tdp || 0) - (b.tdp || 0);
+    return a.name.localeCompare(b.name);
+  });
+
+  const total = filtered.length;
+  const start = (page - 1) * pageSize;
+  return {
+    components: filtered.slice(start, start + pageSize),
+    total,
+    page,
+    pageSize,
+  };
+}
 
 function isValidCatalog(value) {
   return Array.isArray(value)
@@ -45,9 +90,11 @@ function persistPublicCatalog(catalog) {
   }
 }
 
-async function fetchPublicCatalog() {
+async function fetchPublicCatalog(queryParams = '') {
   try {
-    const response = await fetch(PUBLIC_CATALOG_URL, { cache: 'no-store' });
+    const url = new URL(PUBLIC_CATALOG_URL);
+    if (queryParams) url.search = queryParams;
+    const response = await fetch(url, { cache: 'no-store' });
     if (!response.ok) {
       throw new Error(`Catalog request failed with status ${response.status}.`);
     }
@@ -85,16 +132,20 @@ function mergeCatalog(publicComponents, customComponents = []) {
 
 export const CATALOG_QUERY_KEY = 'catalog_hardware_components';
 
-export async function fetchComponents(userId) {
-  const { components: publicComponents, isCached } = await fetchPublicCatalog();
+export async function fetchComponents(userId, queryParams = '') {
+  const params = new URLSearchParams(queryParams);
+  const { components: publicComponents, isCached } = await fetchPublicCatalog(queryParams);
 
   if (!userId || !navigator.onLine) {
-    return { components: publicComponents, isCached };
+    const result = applyCatalogQueryParams(publicComponents, params);
+    return { ...result, isCached };
   }
 
   const { customComponents } = await loadUserData(userId);
+  const merged = mergeCatalog(publicComponents, customComponents);
+  const result = applyCatalogQueryParams(merged, params);
   return {
-    components: mergeCatalog(publicComponents, customComponents),
+    ...result,
     isCached,
   };
 }
@@ -117,6 +168,18 @@ export async function fetchComponentDetails(id, userId) {
     if (navigator.onLine) throw error;
   }
 
+  if (userId) {
+    try {
+      const { customComponents } = await loadUserData(userId);
+      const customItem = customComponents.find(
+        (component) => String(component.id) === String(id),
+      );
+      if (customItem) return { item: customItem, isCached: false };
+    } catch (error) {
+      if (navigator.onLine) throw error;
+    }
+  }
+
   const { components, isCached } = await fetchComponents(userId);
   const item = components.find((component) => String(component.id) === String(id));
   return { item: item || null, isCached: isCached || !navigator.onLine };
@@ -126,4 +189,16 @@ export const addComponentToCatalog = async (newItem, userId) => {
   const itemWithId = await addUserCustomComponent(userId, newItem);
   invalidateCache(`${CATALOG_QUERY_KEY}:${userId}`);
   return itemWithId;
+};
+
+export const updateComponentInCatalog = async (item, userId) => {
+  const updatedItem = await updateUserCustomComponent(userId, item);
+  invalidateCache(`${CATALOG_QUERY_KEY}:${userId}`);
+  return updatedItem;
+};
+
+export const deleteComponentFromCatalog = async (itemId, userId) => {
+  const deletedId = await deleteUserCustomComponent(userId, itemId);
+  invalidateCache(`${CATALOG_QUERY_KEY}:${userId}`);
+  return deletedId;
 };

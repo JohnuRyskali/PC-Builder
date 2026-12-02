@@ -27,11 +27,21 @@ export function ItemsList() {
     customHardwareError,
     searchQuery,
     selectedCategory,
+    selectedBrand,
+    selectedSocket,
+    selectedRamType,
+    maxPrice,
+    pageSize,
     sortBy,
     totalPages,
     handleGoToSummary,
     handleSearchChange,
     handleSelectedCategoryChange,
+    handleSelectedBrandChange,
+    handleSelectedSocketChange,
+    handleSelectedRamTypeChange,
+    handleMaxPriceChange,
+    handlePageSizeChange,
     handleSortChange,
     handleAddToBuild,
     handleRemoveFromBuild,
@@ -121,7 +131,24 @@ export function ItemsList() {
         canRedo={canRedoBuild}
         isSaving={isBuildSaving}
       />
-      <FilterBar searchQuery={searchQuery} onSearchChange={handleSearchChange} selectedCategory={selectedCategory} onCategoryChange={handleSelectedCategoryChange} sortBy={sortBy} onSortChange={handleSortChange} />
+      <FilterBar
+        searchQuery={searchQuery}
+        onSearchChange={handleSearchChange}
+        selectedCategory={selectedCategory}
+        onCategoryChange={handleSelectedCategoryChange}
+        selectedBrand={selectedBrand}
+        onBrandChange={handleSelectedBrandChange}
+        selectedSocket={selectedSocket}
+        onSocketChange={handleSelectedSocketChange}
+        selectedRamType={selectedRamType}
+        onRamTypeChange={handleSelectedRamTypeChange}
+        maxPrice={maxPrice}
+        onMaxPriceChange={handleMaxPriceChange}
+        pageSize={pageSize}
+        onPageSizeChange={handlePageSizeChange}
+        sortBy={sortBy}
+        onSortChange={handleSortChange}
+      />
 
       {!hasComponents ? (
         <div style={{ textAlign: 'center', padding: '40px 0', color: '#888' }}>

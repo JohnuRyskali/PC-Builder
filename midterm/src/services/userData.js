@@ -176,3 +176,23 @@ export async function addUserCustomComponent(uid, item) {
   await setDoc(itemRef, { ...savedItem, createdAt: serverTimestamp() });
   return savedItem;
 }
+
+export async function updateUserCustomComponent(uid, item) {
+  if (!uid) throw new Error('You must be signed in to update custom hardware.');
+  if (!item?.id) throw new Error('Custom hardware ID is required.');
+
+  await setDoc(doc(db, 'users', uid, 'customComponents', String(item.id)), {
+    ...item,
+    updatedAt: serverTimestamp(),
+  });
+  return item;
+}
+
+export async function deleteUserCustomComponent(uid, itemId) {
+  if (!uid) throw new Error('You must be signed in to delete custom hardware.');
+  if (!itemId) throw new Error('Custom hardware ID is required.');
+
+  const { deleteDoc } = await import('firebase/firestore');
+  await deleteDoc(doc(db, 'users', uid, 'customComponents', String(itemId)));
+  return String(itemId);
+}
