@@ -3,7 +3,7 @@ import rawMobos from '../assets/data/motherboard.json';
 import rawRams from '../assets/data/memory.json';
 import rawGpus from '../assets/data/video-card.json';
 import { normalizeCatalog } from './catalogNormalization';
-import { invalidateCache } from './cacheService';
+import { getCachedData, invalidateCache, setCachedData } from './cacheService';
 import {
   addUserCustomComponent,
   deleteUserCustomComponent,
@@ -90,11 +90,9 @@ function persistPublicCatalog(catalog) {
   }
 }
 
-async function fetchPublicCatalog(queryParams = '') {
+async function fetchPublicCatalog() {
   try {
-    const url = new URL(PUBLIC_CATALOG_URL);
-    if (queryParams) url.search = queryParams;
-    const response = await fetch(url, { cache: 'no-store' });
+    const response = await fetch(PUBLIC_CATALOG_URL, { cache: 'no-store' });
     if (!response.ok) {
       throw new Error(`Catalog request failed with status ${response.status}.`);
     }
@@ -134,16 +132,33 @@ export const CATALOG_QUERY_KEY = 'catalog_hardware_components';
 
 export async function fetchComponents(userId, queryParams = '') {
   const params = new URLSearchParams(queryParams);
-  const { components: publicComponents, isCached } = await fetchPublicCatalog(queryParams);
+  const cacheKey = `${CATALOG_QUERY_KEY}:${userId || 'guest'}`;
+  const cachedCatalog = getCachedData(cacheKey);
 
-  if (!userId || !navigator.onLine) {
-    const result = applyCatalogQueryParams(publicComponents, params);
-    return { ...result, isCached };
+  if (cachedCatalog && (
+    !userId
+    || !navigator.onLine
+    || cachedCatalog.hasUserData
+  )) {
+    const result = applyCatalogQueryParams(cachedCatalog.components, params);
+    return {
+      ...result,
+      isCached: cachedCatalog.isCached || !navigator.onLine,
+    };
   }
 
-  const { customComponents } = await loadUserData(userId);
-  const merged = mergeCatalog(publicComponents, customComponents);
-  const result = applyCatalogQueryParams(merged, params);
+  const { components: publicComponents, isCached } = await fetchPublicCatalog();
+  let components = publicComponents;
+  let hasUserData = false;
+
+  if (userId && navigator.onLine) {
+    const { customComponents } = await loadUserData(userId);
+    components = mergeCatalog(publicComponents, customComponents);
+    hasUserData = true;
+  }
+
+  setCachedData(cacheKey, { components, hasUserData, isCached });
+  const result = applyCatalogQueryParams(components, params);
   return {
     ...result,
     isCached,
