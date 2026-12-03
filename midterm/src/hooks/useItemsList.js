@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
@@ -157,10 +157,10 @@ export function useItemsList() {
     navigate('/summary', { state: { build, owner: userId } });
   };
 
-  const handleAddToBuild = (item) => {
+  const handleAddToBuild = useCallback((item) => {
     if (!item?.category || (userId && buildData.loadStatus !== 'fulfilled')) return;
     dispatch(changeBuild({ userId, change: { type: 'add', item } }));
-  };
+  }, [buildData.loadStatus, dispatch, userId]);
 
   const handleRemoveFromBuild = (category) => {
     dispatch(changeBuild({ userId, change: { type: 'remove', category } }));

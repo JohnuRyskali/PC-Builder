@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
 
 // Category Color
@@ -16,7 +17,7 @@ const getBadgeColor = (category) => {
   }
 };
 
-export const HardwareCard = ({ item, onAddToBuild, disabled = false }) => {
+export const HardwareCard = memo(function HardwareCard({ item, onAddToBuild, disabled = false }) {
   const badgeColor = getBadgeColor(item.category);
   const searchQuery = encodeURIComponent(item.name);
   const usedListingUrl = `https://www.olx.kz/list/?q=${searchQuery}`;
@@ -90,7 +91,7 @@ export const HardwareCard = ({ item, onAddToBuild, disabled = false }) => {
       </details>
     </div>
   );
-};
+});
 
 const styles = {
   card: {
